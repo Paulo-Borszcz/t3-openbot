@@ -1,0 +1,24 @@
+name: build
+on:
+  push:
+    branches: [build-once]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.14.0
+      - run: npm install -g pnpm@12.26.0 bun@1.4.2
+      # Without GITHUB_REPOSITORY the build is the same as a local one.
+      - run: env -u GITHUB_REPOSITORY node setup.mjs
+      - run: tar -czf dist.tgz -C t3code/apps/web dist && sha256sum dist.tgz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist.tgz
+          retention-days: 1
